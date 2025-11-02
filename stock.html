@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Informasi Bahan Ajar - SITTA</title>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/stock.js"></script>
+
+    <style type="text/tailwindcss">
+      @theme {
+        /* light theme */
+        --color-surface: var(--color-white);
+        --color-surface-alt: var(--color-neutral-50);
+        --color-on-surface: var(--color-neutral-600);
+        --color-on-surface-strong: var(--color-neutral-900);
+        --color-primary: var(--color-blue-600);
+        --color-on-primary: var(--color-white);
+        --color-secondary: var(--color-neutral-800);
+        --color-on-secondary: var(--color-white);
+        --color-outline: var(--color-neutral-300);
+        --color-outline-strong: var(--color-neutral-800);
+
+        /* shared colors */
+        --color-info: var(--color-sky-500);
+        --color-on-info: var(--color-white);
+        --color-success: var(--color-green-500);
+        --color-on-success: var(--color-white);
+        --color-warning: var(--color-amber-500);
+        --color-on-warning: var(--color-white);
+        --color-danger: var(--color-red-500);
+        --color-on-danger: var(--color-white);
+
+        /* border radius */
+        --radius-radius: var(--radius-lg);
+      }
+    </style>
+  </head>
+  <body x-data="dashboardComponent">
+    <div
+      x-data="{ showSidebar: false }"
+      class="relative flex w-full flex-col md:flex-row"
+    >
+      <!-- Overlay sidebar -->
+      <div
+        x-cloak
+        x-show="showSidebar"
+        class="fixed inset-0 z-20 bg-surface-dark/10 backdrop-blur-xs md:hidden"
+        aria-hidden="true"
+        x-on:click="showSidebar = false"
+        x-transition.opacity
+      ></div>
+
+      <!-- Side Navigation -->
+      <nav
+        x-cloak
+        class="fixed left-0 z-30 flex h-svh w-60 shrink-0 flex-col border-r border-outline bg-surface-alt p-4 transition-transform duration-300 md:w-64 md:translate-x-0 md:relative"
+        x-bind:class="showSidebar ? 'translate-x-0' : '-translate-x-60'"
+        aria-label="sidebar navigation"
+      >
+        <!-- logo  -->
+        <a
+          href="#"
+          class="ml-2 w-fit text-2xl font-bold text-on-surface-strong flex flex-row items-center"
+        >
+          <img
+            class="mx-auto h-12 w-auto"
+            src="assets/logo/logo_ut.png"
+            alt="Logo Universitas Terbuka"
+          />
+          <span class="text-3xl font-bold ms-2 text-primary">SITTA</span>
+        </a>
+
+        <!-- search  -->
+        <div
+          class="relative my-4 flex w-full max-w-xs flex-col gap-1 text-on-surface"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2"
+            class="absolute left-2 top-1/2 size-5 -translate-y-1/2 text-on-surface/50"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+            />
+          </svg>
+          <input
+            type="search"
+            class="w-full border border-outline rounded-radius bg-surface px-2 py-1.5 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+            name="search"
+            aria-label="Search"
+            placeholder="Search"
+          />
+        </div>
+
+        <!-- sidebar links  -->
+        <div class="flex flex-col gap-2 overflow-y-auto pb-6">
+          <a
+            href="dashboard.html"
+            class="flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
+          >
+            <i
+              data-lucide="chart-no-axes-column-increasing"
+              class="size-5 shrink-0"
+            ></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a
+            href="stock.html"
+            class="flex items-center rounded-radius gap-2 bg-primary/10 px-2 py-1.5 text-sm font-medium text-on-surface-strong underline-offset-2 focus-visible:underline focus:outline-hidden"
+          >
+            <i data-lucide="book" class="size-5 shrink-0"></i>
+            <span>Informasi Bahan Ajar</span>
+          </a>
+
+          <a
+            href="tracking.html"
+            class="flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+          >
+            <i data-lucide="truck" class="size-5 shrink-0"></i>
+            <span>Tracking Pengiriman</span>
+          </a>
+
+          <div x-data="{ isExpanded: false }" class="flex flex-col">
+            <button
+              type="button"
+              x-on:click="isExpanded = ! isExpanded"
+              id="user-management-btn"
+              aria-controls="user-management"
+              x-bind:aria-expanded="isExpanded ? 'true' : 'false'"
+              class="flex items-center justify-between rounded-radius gap-2 px-2 py-1.5 text-sm font-medium underline-offset-2 focus:outline-hidden focus-visible:underline"
+              x-bind:class="isExpanded ? 'text-on-surface-strong bg-primary/10' :  'text-on-surface hover:bg-primary/5 hover:text-on-surface-strong'"
+            >
+              <i data-lucide="notepad-text" class="size-5 shrink-0"></i>
+              <span class="mr-auto text-left">Laporan</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="size-5 transition-transform rotate-0 shrink-0"
+                x-bind:class="isExpanded ? 'rotate-180' : 'rotate-0'"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+
+            <ul
+              x-cloak
+              x-collapse
+              x-show="isExpanded"
+              aria-labelledby="user-management-btn"
+              id="user-management"
+            >
+              <li class="px-1 py-0.5 first:mt-2">
+                <a
+                  href="#"
+                  class="flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus:outline-hidden focus-visible:underline dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+                  >Monitoring Progress DO Bahan Ajar</a
+                >
+              </li>
+              <li class="px-1 py-0.5 first:mt-2">
+                <a
+                  href="#"
+                  class="flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus:outline-hidden focus-visible:underline dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+                  >Rekap Bahan Ajar</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <a
+            href="#"
+            class="flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+          >
+            <i data-lucide="history" class="size-5 shrink-0"></i>
+            <span>Histori Transaksi Bahan Ajar</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="h-svh w-full overflow-y-auto bg-surface">
+        <!-- Top bar -->
+        <nav
+          class="sticky top-0 z-10 flex items-center justify-between border-b border-outline bg-surface-alt px-4 py-2 dark:border-outline-dark dark:bg-surface-dark-alt"
+          aria-label="top navigation bar"
+        >
+          <!-- sidebar toggle button for small screens  -->
+          <button
+            type="button"
+            class="md:hidden inline-block text-on-surface bg-surface p-2 rounded-radius"
+            x-on:click="showSidebar = true"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              class="size-5"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2z"
+              />
+            </svg>
+            <span class="sr-only">sidebar toggle</span>
+          </button>
+
+          <!-- breadcrumbs  -->
+          <nav
+            class="hidden md:inline-block text-sm font-medium text-on-surface dark:text-on-surface-dark"
+            aria-label="breadcrumb"
+          >
+            <ol class="flex flex-wrap items-center gap-1">
+              <li class="flex items-center gap-1">
+                <a
+                  href="dashboard.html"
+                  class="hover:text-on-surface-strong dark:hover:text-on-surface-dark-strong"
+                  >Dashboard</a
+                >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="2"
+                  class="size-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="m8.25 4.5 7.5 7.5-7.5 7.5"
+                  />
+                </svg>
+              </li>
+
+              <li
+                class="flex items-center gap-1 font-bold text-on-surface-strong dark:text-on-surface-dark-strong"
+                aria-current="page"
+              >
+                Bahan Ajar
+              </li>
+            </ol>
+          </nav>
+
+          <!-- Profile Menu  -->
+          <div
+            x-data="{ userDropdownIsOpen: false }"
+            class="relative"
+            x-on:keydown.esc.window="userDropdownIsOpen = false"
+          >
+            <button
+              type="button"
+              class="flex w-full items-center rounded-radius gap-2 p-2 text-left text-on-surface hover:bg-primary/5 hover:text-on-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong dark:focus-visible:outline-primary-dark"
+              x-bind:class="userDropdownIsOpen ? 'bg-primary/10 dark:bg-primary-dark/10' : ''"
+              aria-haspopup="true"
+              x-on:click="userDropdownIsOpen = ! userDropdownIsOpen"
+              x-bind:aria-expanded="userDropdownIsOpen"
+            >
+              <img
+                :src="`https://ui-avatars.com/api/?name=${user?.nama}`"
+                class="size-8 object-cover rounded-radius"
+                :alt="user.name"
+                aria-hidden="true"
+              />
+              <div class="hidden md:flex flex-col">
+                <span
+                  x-text="user?.nama"
+                  class="text-sm font-bold text-on-surface-strong dark:text-on-surface-dark-strong"
+                ></span>
+                <span
+                  x-text="user?.role"
+                  class="text-xs"
+                  aria-hidden="true"
+                ></span>
+                <span class="sr-only">profile settings</span>
+              </div>
+            </button>
+
+            <!-- menu -->
+            <div
+              x-cloak
+              x-show="userDropdownIsOpen"
+              class="absolute top-14 right-0 z-20 h-fit w-48 border divide-y divide-outline border-outline bg-surface dark:divide-outline-dark dark:border-outline-dark dark:bg-surface-dark rounded-radius"
+              role="menu"
+              x-on:click.outside="userDropdownIsOpen = false"
+              x-on:keydown.down.prevent="$focus.wrap().next()"
+              x-on:keydown.up.prevent="$focus.wrap().previous()"
+              x-transition=""
+              x-trap="userDropdownIsOpen"
+            >
+              <div class="flex flex-col py-1.5">
+                <a
+                  href="#"
+                  class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+                  role="menuitem"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="size-5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M10 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.465 14.493a1.23 1.23 0 0 0 .41 1.412A9.957 9.957 0 0 0 10 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 0 0-13.074.003Z"
+                    />
+                  </svg>
+                  <span>Profile</span>
+                </a>
+              </div>
+
+              <div class="flex flex-col py-1.5">
+                <a
+                  href="#"
+                  class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+                  role="menuitem"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="size-5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  <span>Settings</span>
+                </a>
+              </div>
+
+              <div class="flex flex-col py-1.5">
+                <button
+                  @click="signOut"
+                  class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden dark:text-on-surface-dark dark:hover:bg-primary-dark/5 dark:hover:text-on-surface-dark-strong"
+                  role="menuitem"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="size-5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M3 4.25A2.25 2.25 0 0 1 5.25 2h5.5A2.25 2.25 0 0 1 13 4.25v2a.75.75 0 0 1-1.5 0v-2a.75.75 0 0 0-.75-.75h-5.5a.75.75 0 0 0-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 0 0 .75-.75v-2a.75.75 0 0 1 1.5 0v2A2.25 2.25 0 0 1 10.75 18h-5.5A2.25 2.25 0 0 1 3 15.75V4.25Z"
+                      clip-rule="evenodd"
+                    />
+                    <path
+                      fill-rule="evenodd"
+                      d="M6 10a.75.75 0 0 1 .75-.75h9.546l-1.048-.943a.75.75 0 1 1 1.004-1.114l2.5 2.25a.75.75 0 0 1 0 1.114l-2.5 2.25a.75.75 0 1 1-1.004-1.114l1.048-.943H6.75A.75.75 0 0 1 6 10Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  <span>Log Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Page content starts here -->
+        <main id="main-content" class="p-4">
+          <!-- Page Heading -->
+          <h1 class="text-3xl/12 font-bold mb-10">Informasi Bahan Ajar</h1>
+          <div
+            class="overflow-hidden w-full overflow-x-auto rounded-radius border border-outline"
+          >
+            <div x-data="booksComponent" class="w-full">
+              <div class="px-4 flex justify-between">
+                <!-- Search -->
+                <div
+                  class="relative my-4 flex w-full max-w-xs flex-col gap-1 text-on-surface"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    fill="none"
+                    stroke-width="2"
+                    class="absolute left-2 top-1/2 size-5 -translate-y-1/2 text-on-surface/50"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                    />
+                  </svg>
+                  <input
+                    type="search"
+                    class="w-full border border-outline rounded-radius bg-surface px-2 py-1.5 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                    x-model="searchQuery"
+                    name="search"
+                    aria-label="Search"
+                    placeholder="Cari Buku"
+                  />
+                </div>
+                <!-- Modal -->
+                <template x-if="user.role === 'Administrator'">
+                  <div x-data="{modalIsOpen: false}" class="py-4">
+                    <button
+                      x-on:click="modalIsOpen = true"
+                      type="button"
+                      class="whitespace-nowrap rounded-radius border border-primary dark:border-primary-dark bg-primary px-4 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark"
+                    >
+                      Tambah Buku
+                    </button>
+                    <div
+                      x-cloak
+                      x-show="modalIsOpen"
+                      x-transition.opacity.duration.200ms
+                      x-trap.inert.noscroll="modalIsOpen"
+                      x-on:book-saved.window="modalIsOpen = false"
+                      x-on:keydown.esc.window="modalIsOpen = false"
+                      x-on:click.self="modalIsOpen = false"
+                      class="fixed inset-0 z-30 flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="defaultModalTitle"
+                    >
+                      <!-- Modal Dialog -->
+                      <div
+                        x-show="modalIsOpen"
+                        x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        class="flex max-w-lg flex-col gap-4 overflow-hidden rounded-radius border border-outline bg-surface text-on-surface dark:border-outline-dark dark:bg-surface-dark-alt dark:text-on-surface-dark"
+                      >
+                        <!-- Dialog Header -->
+                        <div
+                          class="flex items-center justify-between border-b border-outline bg-surface-alt/60 p-4 dark:border-outline-dark dark:bg-surface-dark/20"
+                        >
+                          <h3
+                            id="defaultModalTitle"
+                            class="font-semibold tracking-wide text-on-surface-strong dark:text-on-surface-dark-strong"
+                          >
+                            Tambah Buku Baru
+                          </h3>
+                          <button
+                            x-on:click="modalIsOpen = false"
+                            aria-label="close modal"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-width="1.4"
+                              class="w-5 h-5"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                        <!-- Dialog Body -->
+                        <div class="px-4 py-8">
+                          <fieldset class="w-full grid grid-cols-3 gap-4">
+                            <div
+                              class="flex w-full col-span-3 flex-col gap-1 text-on-surface"
+                            >
+                              <label for="book" class="w-fit pl-0.5 text-sm"
+                                >Nama Bahan Ajar</label
+                              >
+                              <input
+                                id="book"
+                                type="text"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.namaBarang"
+                                name="book"
+                                placeholder="Pemrograman Berbasis Web"
+                                autocomplete="book"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="location" class="w-fit pl-0.5 text-sm"
+                                >Kode Lokasi</label
+                              >
+                              <input
+                                id="location"
+                                type="text"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.kodeLokasi"
+                                name="location"
+                                placeholder="UPBJJ-UT_BDG"
+                                autocomplete="location"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="sku" class="w-fit pl-0.5 text-sm"
+                                >Kode Bahan Ajar</label
+                              >
+                              <input
+                                id="sku"
+                                type="text"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.kodeBarang"
+                                name="sku"
+                                placeholder="MSIM4290"
+                                autocomplete="sku"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="category" class="w-fit pl-0.5 text-sm"
+                                >Jenis Bahan Ajar</label
+                              >
+                              <input
+                                id="category"
+                                type="text"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.jenisBarang"
+                                name="category"
+                                placeholder="BMP"
+                                autocomplete="category"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="edition" class="w-fit pl-0.5 text-sm"
+                                >Edisi</label
+                              >
+                              <input
+                                id="edition"
+                                type="number"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.edisi"
+                                name="edition"
+                                placeholder="Edisi ke-"
+                                autocomplete="edition"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="stock" class="w-fit pl-0.5 text-sm"
+                                >Stok</label
+                              >
+                              <input
+                                id="stock"
+                                type="number"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.stok"
+                                name="stock"
+                                placeholder="200"
+                                autocomplete="stock"
+                              />
+                            </div>
+                            <div
+                              class="flex w-full flex-col gap-1 text-on-surface"
+                            >
+                              <label for="cover" class="w-fit pl-0.5 text-sm"
+                                >URL Sampul</label
+                              >
+                              <input
+                                id="cover"
+                                type="text"
+                                class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
+                                x-model="newBook.cover"
+                                name="cover"
+                                placeholder="sampul.jpg"
+                                autocomplete="cover"
+                              />
+                            </div>
+                          </fieldset>
+                        </div>
+                        <!-- Dialog Footer -->
+                        <div
+                          class="flex flex-col-reverse justify-between gap-2 border-t border-outline bg-surface-alt/60 p-4 dark:border-outline-dark dark:bg-surface-dark/20 sm:flex-row sm:items-center md:justify-end"
+                        >
+                          <button
+                            x-on:click="modalIsOpen = false"
+                            type="button"
+                            class="whitespace-nowrap rounded-radius px-4 py-2 text-center text-sm font-medium tracking-wide text-on-surface transition hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 dark:text-on-surface-dark dark:focus-visible:outline-primary-dark"
+                          >
+                            Kembali
+                          </button>
+                          <button
+                            x-on:click="addBook"
+                            type="button"
+                            class="whitespace-nowrap rounded-radius bg-primary border border-primary dark:border-primary-dark px-4 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark"
+                          >
+                            Simpan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <table class="w-full text-left text-sm text-on-surface">
+                <thead
+                  class="border-b border-outline bg-surface-alt text-sm text-on-surface-strong"
+                >
+                  <tr>
+                    <th scope="col" class="p-4">Buku</th>
+                    <th scope="col" class="p-4">Kode Lokasi</th>
+                    <th scope="col" class="p-4">Stok</th>
+                    <th scope="col" class="p-4">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <template
+                    x-for="book in filteredBooks"
+                    :key="book.kodeBarang"
+                  >
+                    <tr>
+                      <td class="p-4">
+                        <div class="flex w-max items-center gap-4">
+                          <img
+                            class="h-30 rounded-lg aspect-5/7 asp object-cover"
+                            :src="book.cover"
+                            :alt="book.namaBarang"
+                          />
+                          <div class="flex flex-col">
+                            <span
+                              class="text-neutral-900 font-semibold text-lg"
+                              x-text="book.namaBarang"
+                            ></span>
+                            <ul class="text-sm text-neutral-600 opacity-85">
+                              <li>
+                                <p>
+                                  <span>Kode Barang: </span>
+                                  <span
+                                    class="font-medium"
+                                    x-text="book.kodeBarang"
+                                  ></span>
+                                </p>
+                              </li>
+                              <li>
+                                <p>
+                                  <span>Jenis Barang: </span>
+                                  <span
+                                    class="font-medium"
+                                    x-text="book.jenisBarang"
+                                  ></span>
+                                </p>
+                              </li>
+                              <li>
+                                <span>Edisi ke-</span
+                                ><span
+                                  class="font-medium"
+                                  x-text="book.edisi"
+                                ></span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="p-4" x-text="book.kodeLokasi"></td>
+                      <td class="p-4" x-text="book.stok"></td>
+                      <td class="p-4">
+                        <template x-if="user.role === 'UPBJJ-UT'">
+                          <button
+                            @click="book.stok--"
+                            type="button"
+                            class="whitespace-nowrap rounded-radius bg-transparent p-0.5 font-semibold text-primary outline-primary hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-100 active:outline-offset-0"
+                          >
+                            Order
+                          </button>
+                        </template>
+                        <template x-if="user.role === 'Administrator'">
+                          <button
+                            @click="deleteBook(book.kodeBarang)"
+                            type="button"
+                            class="whitespace-nowrap rounded-radius bg-transparent p-0.5 font-semibold text-danger outline-danger hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-100 active:outline-offset-0"
+                          >
+                            Hapus
+                          </button>
+                        </template>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr x-show="filteredBooks.length === 0">
+                    <td colspan="6" class="text-center py-8">
+                      Tidak ada hasil ditemukan
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+        <!-- Page content ends here -->
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

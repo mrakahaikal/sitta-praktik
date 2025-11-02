@@ -1,0 +1,22 @@
+:root {
+    /* Colors */
+    --primary-color: #ffb410;
+    --secondary-color: #ffb410;
+    --accent-color: #ffb410;
+    --text-color: #666;
+    --surface-color: #ffb410;
+    --surface-alt-color: #ffb410;
+}
+
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    background-color: aqua;
+}
+
+.btn:hover {
+    background-color: var(--primary-color);
+}
