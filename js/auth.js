@@ -11,6 +11,11 @@ window.login = (email, password) => {
     return false;
 };
 
+window.signUp = (user) => {
+    localStorage.setItem('authUser', JSON.stringify(user));
+    return true;
+};
+
 window.getCurrentUser = () => {
     const user = localStorage.getItem("authUser");
     return user ? JSON.parse(user) : null;
